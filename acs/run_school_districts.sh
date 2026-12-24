@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Loads the ACS 5-year school district rows of the given pipelines
-# (default: the Priority 2 cubes; --priority=3 for the Priority 3 cubes).
+# (default: the Priority 2 cubes; --priority=3 for the Priority 3 cubes, --priority=4 for the
+# education, employment, rent, SNAP and internet cubes added for school districts).
 #
 # Usage, after `source .env`:
-#   acs/run_school_districts.sh [--year=2024] [--server=clickhouse-database] [--priority=2|3] [pipeline ...]
+#   acs/run_school_districts.sh [--year=2024] [--server=clickhouse-database] [--priority=2|3|4] [pipeline ...]
 #
 # Each pipeline runs from its own folder with that folder first on PYTHONPATH, so its local
 # static.py / helper.py are imported instead of acs/static.py and acs/helper.py.
@@ -40,6 +41,19 @@ if [ ${#PIPELINES[@]} -eq 0 ] && [ "$PRIORITY" = 3 ]; then
     acs_ygcs_median_age_by_citizenship_status_by_gender
     acs_ygst_gender_of_workers_by_transportation_to_work
     acs_ygs_aggregate_travel_time_to_work
+  )
+elif [ ${#PIPELINES[@]} -eq 0 ] && [ "$PRIORITY" = 4 ]; then
+  PIPELINES=(
+    acs_yge_school_enrollment
+    acs_ygse_gender_by_school_enrollment_by_school_type
+    acs_ygsa_gender_by_school_type_by_age
+    acs_ygse_gender_by_school_enrollment_by_employment_status_16_to_19
+    acs_yge_educational_attainment
+    acs_yga_population_under_18_by_age
+    acs_yga_internet_access_by_age
+    acs_yge_employment_status
+    acs_yg_median_gross_rent
+    acs_ygh_food_stamps_by_disability_status
   )
 elif [ ${#PIPELINES[@]} -eq 0 ]; then
   PIPELINES=(
